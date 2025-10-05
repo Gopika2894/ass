@@ -1,0 +1,88 @@
+package filemanager;
+import java.io.*;
+import java.nio.file.*;
+
+abstract class FileHandler {
+    protected String filePath;
+
+    public FileHandler(String filePath) {
+        this.filePath = filePath;
+    }
+
+    public abstract void storeFile(String content);
+    public abstract String retrieveFile();
+}
+
+class TextHandler extends FileHandler {
+
+    public TextHandler(String filePath) {
+        super(filePath);
+    }
+
+    @Override
+    public void storeFile(String content) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+            writer.write(content);
+            System.out.println("Gopika A");
+            System.out.println("2117240070094");
+            System.out.println("✅ Text stored successfully.");
+        } catch (IOException e) {
+            System.out.println("❌ Error storing text: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public String retrieveFile() {
+        StringBuilder content = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                content.append(line).append("\n");
+            }
+        } catch (IOException e) {
+            System.out.println("❌ Error retrieving text: " + e.getMessage());
+        }
+        return content.toString();
+    }
+}
+
+class ImageHandler extends FileHandler {
+
+    public ImageHandler(String filePath) {
+        super(filePath);
+    }
+
+    @Override
+    public void storeFile(String sourcePath) {
+        try {
+            Files.copy(Paths.get(sourcePath), Paths.get(filePath), StandardCopyOption.REPLACE_EXISTING);
+            System.out.println("✅ Image stored successfully.");
+        } catch (IOException e) {
+            System.out.println("❌ Error storing image: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public String retrieveFile() {
+        File file = new File(filePath);
+        if (file.exists()) {
+            return "📸 Image retrieved from: " + filePath;
+        } else {
+            return "❌ Image not found.";
+        }
+    }
+}
+
+public class FileManagerApp {
+    public static void main(String[] args) {
+        // Text Handling
+        TextHandler textHandler = new TextHandler("output_text.txt");
+        textHandler.storeFile("This is a large block of text.\nSecond line.\nThird line.");
+        System.out.println(textHandler.retrieveFile());
+
+        // Image Handling
+        ImageHandler imageHandler = new ImageHandler("copied_image.jpg");
+        imageHandler.storeFile("source_image.jpg"); // Replace with actual image path
+        System.out.println(imageHandler.retrieveFile());
+    }
+}
